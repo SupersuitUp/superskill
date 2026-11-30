@@ -469,7 +469,9 @@ leaves behind; this section is the habit that produces it, and no rule fails a s
     the miss, bump the version (`metadata.version` when the skill carries one) and release.
   - **Anyone else**, or when ownership cannot be told: suggest the fix to the owner (an issue with
     the defect, the repro and the change), approved by the person before it is posted.
-- **Wiring.** `superskill hook install` adds a Stop hook (a skill this turn hit tool failures) and
+- **Wiring.** `superskill hook install` adds a Stop hook (a skill this turn hit tool failures; a
+  call the harness refused before it ran, by a PreToolUse hook's deny, a permission rule or the
+  person declining it, is a refusal and not a failure) and
   a UserPromptSubmit hook (the next message reads like a correction) to Claude Code. Each run is
   nudged once; the hooks read the session transcript and store only which runs were nudged.
   `src/retro.mjs` is the whole rule as pure functions with no imports, so a harness can vendor it

@@ -132,6 +132,22 @@ test("lastTurnRuns counts failures after a skill call in the latest turn only", 
   assert.deepEqual(lastTurnRuns(rows), [{ id: "b", skill: "demo", tool_failures: 2 }]);
 });
 
+// superskill#1: a PreToolUse gate deny or a permission refusal is the harness's rule, not the skill's
+// failure (supersuit-dev 96c504387 records it as tool_refused and never counts it against one-shot).
+test("lastTurnRuns does not count a gate deny or a permission refusal as a tool failure", () => {
+  const refused = (id, content) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: true, content }] } });
+  const rows = [
+    human("go"), skillCall("b", "demo"),
+    refused("r1", "PreToolUse:Bash hook error: `git push` sends its output into a pipe, so a refusal is lost."),
+    refused("r2", [{ type: "text", text: "PreToolUse:AskUserQuestion hook error: This send card's body has no preview." }]),
+    refused("r3", "The user doesn't want to proceed with this tool use. The tool use was rejected."),
+    refused("r4", "Permission for this action was denied by the Claude Code auto mode classifier."),
+    refused("r5", "<tool_use_error>Permission to use Bash has been denied.</tool_use_error>"),
+    refused("f1", "Exit code 1\nnpm ERR! missing script: build"),
+  ];
+  assert.deepEqual(lastTurnRuns(rows), [{ id: "b", skill: "demo", tool_failures: 1 }]);
+});
+
 test("the Stop hook nudges once per run, never on re-entry, never on a clean run", () => {
   process.env.SUPERSKILL_HOME = tmp();
   const t = transcript([human("go"), skillCall("b", "demo"), result("y", true)]);

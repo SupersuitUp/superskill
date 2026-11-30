@@ -2,6 +2,12 @@
 
 ## 0.11.2 (unreleased)
 
+- **The Stop hook no longer counts a refused tool call as a failure** (superskill#1). `lastTurnRuns`
+  counted every `is_error` tool result, so a PreToolUse hook's deny, a permission rule's refusal or
+  the person declining a call made a run look like it had failed, while Supersuit's ledger records
+  the same event as `tool_refused` and never counts it against one-shot. A result whose text starts
+  `PreToolUse:<Tool> hook error:`, `Permission for/to use ... was/has been denied`, `The user doesn't
+  want to proceed with this tool use` or `Denied by user` is now a refusal, not a failure.
 - **`description-has-trigger` reads "Use for", "Use whenever" and "Use this" as a trigger clause**
   (superskill#2). A description ending "Use for fixing X" warned that it never said when to use
   the skill, though Supersuit's own description parser reads "Use for" as a trigger and five shipped

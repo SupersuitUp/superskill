@@ -54,6 +54,17 @@ export const isHarnessPrompt = (text) => HARNESS.some((re) => re.test(String(tex
 const typed = (row) => row?.type === "user" && !row.isMeta && !row.isSidechain && !row.isCompactSummary
   && !blocks(row).some((b) => b?.type === "tool_result") && !isHarnessPrompt(textOf(row));
 
+/** A tool result's text, whether the harness wrote it as a string or as text blocks. */
+const resultText = (b) => typeof b?.content === "string" ? b.content
+  : Array.isArray(b?.content) ? b.content.map((x) => (typeof x?.text === "string" ? x.text : "")).join("\n") : "";
+/**
+ * A call the harness refused before it ran: a PreToolUse hook's deny, a permission rule, or the
+ * person declining it. That is the gate's rule, not the skill's failure, so it never counts against
+ * one-shot (superskill#1; Supersuit records the same thing as `tool_refused`, supersuit-dev 96c504387).
+ */
+const REFUSED = /^\s*(?:<tool_use_error>\s*)?(?:PreToolUse:\S+ hook error:|Permission (?:for|to use) .{0,80}?(?:was|has been) denied|The user doesn't want to proceed with this tool use|Denied by user\b)/;
+export const isRefusal = (b) => REFUSED.test(resultText(b));
+
 /** The skill runs in the turn after the person's last message: [{ id, skill, tool_failures }]. */
 export function lastTurnRuns(transcript) {
   let start = -1;
@@ -63,7 +74,7 @@ export function lastTurnRuns(transcript) {
     for (const b of blocks(row)) {
       if (row.type === "assistant" && b?.type === "tool_use" && b.name === "Skill" && b.input?.skill) {
         runs.push({ id: b.id, skill: b.input.skill, tool_failures: 0 });
-      } else if (row.type === "user" && b?.type === "tool_result" && b.is_error && runs.length) {
+      } else if (row.type === "user" && b?.type === "tool_result" && b.is_error && !isRefusal(b) && runs.length) {
         runs[runs.length - 1].tool_failures += 1;
       }
     }
