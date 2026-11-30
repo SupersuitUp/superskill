@@ -88,7 +88,7 @@ ask, it asks once, leads with its recommendation, and says what the answer frees
 | `name-matches-folder` | fail | `name` equals the folder name |
 | `name-reserved-words` | warn | `name` contains neither `anthropic` nor `claude`. Claude Code and Codex load such a skill; claude.ai and the Claude API refuse to upload one, so it warns rather than fails |
 | `description-length` | fail | `description` is 1-1024 characters |
-| `description-has-trigger` | warn | `description` says when to use it (`when`, `trigger`, `for requests`), or `when_to_use` is set |
+| `description-has-trigger` | warn | `description` says when to use it (`when`, `trigger`, `for requests`, `use for`, `use whenever`, `use this`), or `when_to_use` is set |
 | `description-no-xml` | fail | no `<tag>` in `description`, placeholders like `<slug>` included (Anthropic's skill guidance forbids XML tags in the description) |
 | `compatibility-length` | fail | `compatibility`, if present, is at most 500 characters |
 | `metadata-string-map` | fail | `metadata`, if present, maps string keys to string values. `reads_before_acting` and `writes_back` (and their deprecated aliases `reads` and `writes`) may instead be a list of entries (0.11.0) |

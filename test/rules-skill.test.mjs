@@ -82,6 +82,15 @@ test("description-has-trigger warns with no when-clause", () => {
   assert.deepEqual(sev("description-has-trigger", skill("no-when")), ["warn"]);
 });
 
+// superskill#2: "Use for X" is a trigger clause, as Supersuit's own description parser reads it.
+test("description-has-trigger accepts \"Use for\", \"Use whenever\" and \"Use this\"", () => {
+  for (const tail of ["Use for fixing a broken build.", "Use whenever a build breaks.", "Use this to fix a broken build."]) {
+    assert.deepEqual(sev("description-has-trigger", variant(fm(`name: valid-basic\ndescription: Fixes builds. ${tail}`))), [], tail);
+  }
+  // "used for" in a sentence about something else is not a trigger clause.
+  assert.deepEqual(sev("description-has-trigger", variant(fm("name: valid-basic\ndescription: Fixes the tool used for builds."))), ["warn"]);
+});
+
 test("description-no-xml fails on tags", () => {
   assert.deepEqual(sev("description-no-xml", variant(fm("name: valid-basic\ndescription: Use when <b>bold</b> is needed."))), ["fail"]);
 });

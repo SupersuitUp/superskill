@@ -264,7 +264,9 @@ export const skillRules = defineRules([
       if (broken(ctx)) return [];
       const d = str(ctx.data.description);
       if (!d.trim()) return [];
-      if (/\bwhen\b|\btrigger(s|ed)?\b|\bfor requests?\b/i.test(d) || str(ctx.data.when_to_use).trim()) return [];
+      // "Use for", "Use whenever" and "Use this" lead a trigger clause too, as Supersuit's description
+      // parser reads them (superskill#2).
+      if (/\bwhen\b|\btrigger(s|ed)?\b|\bfor requests?\b|\buse (for|whenever|this)\b/i.test(d) || str(ctx.data.when_to_use).trim()) return [];
       return [f("warn", "description never says when to use the skill", "Add a clause like \"Use when ...\" so an agent knows when to load it.")];
     },
   },

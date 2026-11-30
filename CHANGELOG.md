@@ -2,6 +2,10 @@
 
 ## 0.11.2 (unreleased)
 
+- **`description-has-trigger` reads "Use for", "Use whenever" and "Use this" as a trigger clause**
+  (superskill#2). A description ending "Use for fixing X" warned that it never said when to use
+  the skill, though Supersuit's own description parser reads "Use for" as a trigger and five shipped
+  Supersuit skills use it.
 - **`asks-with-recommendation` no longer flags "ask the owner to <verb>"** (superskill#5, reported by
   @mitrakehoe). "If the sign-in has expired, ask the owner to sign in, then continue" requests an
   action and offers no choice, so there is nothing to recommend. It is still an ask when the verb is
