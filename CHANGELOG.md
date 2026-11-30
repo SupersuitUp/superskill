@@ -2,6 +2,12 @@
 
 ## 0.11.2 (unreleased)
 
+- **`metadata-requires` checks each known kind's value** (SupersuitUp/hypercontext#10). The doctor
+  checked only that a token was `kind:value`, so `skill:abu` (no namespace), `key:elevenlabs` or
+  `brand:world` passed, while Supersuit's reader refuses the whole `requires` line on any of them. A
+  malformed value of a known kind now fails, named, with the shape to write: `skill:<namespace>:<name>`,
+  `brand:universe`, `key:NAME` in upper snake case, a `tool` with no spaces, a lowercase `narrator`,
+  an `app` as named in Applications, a `python` import name. An unknown kind still only warns.
 - **`superskill miss` takes its texts from files: `--text-file`, `--expected-file`, `--quote-file`**
   (superskill#4). In a worktree-isolated Claude Code session the harness guard can refuse
   `superskill miss <skill> "<text>"` by the words in the text, and a miss usually describes a

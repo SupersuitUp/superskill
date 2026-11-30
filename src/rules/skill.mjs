@@ -69,6 +69,20 @@ const FOLD_TOKENS = 5000;
 
 /** The kinds a `metadata.requires` token may name (0.10.0). Another kind warns; it never fails. */
 export const REQUIRES_KINDS = Object.freeze(["skill", "brand", "key", "tool", "narrator", "app", "python"]);
+/**
+ * The shape of each known kind's value, and how to write it (SupersuitUp/hypercontext#10). The same
+ * shapes as Supersuit's reader (supersuit-requirements.mjs VALUE), which refuses the whole line on a
+ * malformed value, so a line the doctor passes is one a harness can read.
+ */
+export const REQUIRES_VALUES = Object.freeze({
+  skill: [/^[a-z0-9-]+:[a-z0-9-]+$/, "write skill:<namespace>:<name>, such as skill:abu:make-a-work"],
+  brand: [/^universe$/, "the only value is universe: brand:universe"],
+  key: [/^[A-Z][A-Z0-9_]*$/, "write key:NAME, the credential's name in upper snake case, such as key:ELEVENLABS_API_KEY"],
+  tool: [/^[A-Za-z0-9._+-]+$/, "write the program's name as typed in a shell, such as tool:ffmpeg"],
+  narrator: [/^[a-z0-9-]+$/, "write the narrator's lowercase name, such as narrator:kokoro"],
+  app: [/^[A-Za-z0-9][A-Za-z0-9 ._+-]*$/, "write the app's name as it shows in Applications, such as app:Google Chrome"],
+  python: [/^[A-Za-z_][A-Za-z0-9_]*$/, "write the module's import name, such as python:numpy"],
+});
 // A hard rule is shouted (NEVER, ALWAYS, MUST) or bolded as a command (**Never ...**).
 const HARD_RULE = { test: (l) => /\b(NEVER|ALWAYS|MUST|DO NOT|DON'T|REFUSES?)\b/.test(l) || /\*\*(never|always|do not|don't|refuse)\b/i.test(l) };
 
@@ -395,6 +409,9 @@ export const skillRules = defineRules([
         if (!REQUIRES_KINDS.includes(t[1]))
           out.push(f("warn", `metadata.requires token "${raw}" has an unknown kind "${t[1]}"`,
             `Use one of ${REQUIRES_KINDS.join(", ")}. A harness that does not know a kind cannot check it.`));
+        else if (!REQUIRES_VALUES[t[1]][0].test(t[2]))
+          out.push(f("fail", `metadata.requires token "${raw}" has a malformed ${t[1]} value`,
+            `${REQUIRES_VALUES[t[1]][1][0].toUpperCase()}${REQUIRES_VALUES[t[1]][1].slice(1)}. A harness refuses the whole line on a malformed value.`));
       }
       return out;
     },

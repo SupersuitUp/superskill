@@ -126,6 +126,17 @@ test("metadata-requires fails each token that is not kind:value, and names it", 
   assert.match(out[0].fix, /kind:value/);
 });
 
+// SupersuitUp/hypercontext#10: a known kind's value has a shape (skill:<namespace>:<name>, key:NAME,
+// brand:universe). Supersuit's reader refuses the whole line on a malformed value, so the doctor fails it.
+test("metadata-requires fails a known kind whose value has the wrong shape, and says the shape", () => {
+  const bad = ["skill:abu", "key:elevenlabs", "brand:world", "narrator:Kokoro Voice", "python:my-module", "tool:ff mpeg"];
+  const out = check("metadata-requires", variant(fm(`name: valid-basic\n${GOOD_DESC}\nmetadata:\n  requires: "${bad.join(", ")}, tool:ffmpeg?"`)));
+  assert.deepEqual(out.map((x) => x.severity), bad.map(() => "fail"));
+  bad.forEach((t, i) => assert.match(out[i].message, new RegExp(`"${t}"`)));
+  assert.match(out[0].fix, /skill:<namespace>:<name>/);
+  assert.match(out[1].fix, /key:NAME/);
+});
+
 test("metadata-requires warns on an unknown kind and says nothing when there is no requires line", () => {
   const out = check("metadata-requires", variant(fm(`name: valid-basic\n${GOOD_DESC}\nmetadata:\n  requires: "os:mac"`)));
   assert.deepEqual(out.map((x) => x.severity), ["warn"]);
