@@ -89,6 +89,36 @@ test("miss appends an open entry with the next id and today's date", () => {
   assert.deepEqual([m.date, m.status, m.what, m.expected], ["2026-09-28", "open", "Listed a task twice again", "One line per task"]);
 });
 
+// superskill#4: a worktree-isolated session's guard can refuse a command line by the words in it, so
+// the text, the expected and the quote can each come from a file instead.
+test("miss takes --text-file, --expected-file and --quote-file, trimmed", () => {
+  const d = copySkill("superskill");
+  const t = tmp();
+  writeFileSync(join(t, "what.md"), "\n  Ran `git push` from the wrong checkout.\n\n");
+  writeFileSync(join(t, "expected.md"), "Push from the worktree.\n");
+  writeFileSync(join(t, "quote.md"), "  why main  \n");
+  const r = run("miss", d, "--text-file", join(t, "what.md"), "--expected-file", join(t, "expected.md"), "--quote-file", join(t, "quote.md"));
+  assert.equal(r.status, 0, r.stderr);
+  const m = readMisses(d).find((x) => x.id === "m2");
+  assert.deepEqual([m.what, m.expected, m.quote], ["Ran `git push` from the wrong checkout.", "Push from the worktree.", "why main"]);
+});
+
+test("miss refuses text given twice, and a missing or empty text file", () => {
+  const d = copySkill("superskill");
+  const t = tmp();
+  writeFileSync(join(t, "what.md"), "Something went wrong.\n");
+  writeFileSync(join(t, "empty.md"), "  \n");
+  const twice = run("miss", d, "inline", "--text-file", join(t, "what.md"));
+  assert.equal(twice.status, 2);
+  assert.match(twice.stderr, /either inline or with --text-file/);
+  assert.equal(run("miss", d, "--expected", "x", "--expected-file", join(t, "what.md"), "--text-file", join(t, "what.md")).status, 2);
+  const missing = run("miss", d, "--text-file", join(t, "nope.md"));
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /nope\.md/);
+  assert.equal(run("miss", d, "--text-file", join(t, "empty.md")).status, 2);
+  assert.equal(readMisses(d).find((x) => x.id === "m2"), undefined, "nothing was logged");
+});
+
 test("miss creates MISSES.md when absent", () => {
   const d = copySkill("valid-basic");
   assert.equal(run("miss", d, "wrong").status, 0);

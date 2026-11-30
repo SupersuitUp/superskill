@@ -282,7 +282,8 @@ guidance is to keep time-sensitive content out of instructions. So a story becom
 | Source | optional: where it was recorded (a ledger id, an issue) |
 
 `SKILL.md` keeps the rule and a one-line why. `superskill miss <skill> "<what>" --date <d> --quote
-"<q>"` writes one.
+"<q>"` writes one; `--text-file`, `--expected-file` and `--quote-file` read each text from a file
+instead, trimmed, and a text given both ways, or a missing or empty file, is a usage error.
 
 ### `evals/results/latest.json`
 

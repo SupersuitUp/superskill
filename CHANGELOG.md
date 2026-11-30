@@ -2,6 +2,11 @@
 
 ## 0.11.2 (unreleased)
 
+- **`superskill miss` takes its texts from files: `--text-file`, `--expected-file`, `--quote-file`**
+  (superskill#4). In a worktree-isolated Claude Code session the harness guard can refuse
+  `superskill miss <skill> "<text>"` by the words in the text, and a miss usually describes a
+  command, so there was no way to log it. Each file is read and trimmed; a text given both inline
+  and by file, a missing file or an empty one is a usage error (exit 2) and nothing is logged.
 - **The Stop hook no longer counts a refused tool call as a failure** (superskill#1). `lastTurnRuns`
   counted every `is_error` tool result, so a PreToolUse hook's deny, a permission rule's refusal or
   the person declining a call made a run look like it had failed, while Supersuit's ledger records
