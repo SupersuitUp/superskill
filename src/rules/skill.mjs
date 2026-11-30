@@ -147,7 +147,9 @@ const str = (v) => (typeof v === "string" ? v : "");
 // to continue'" is not counted as offering it).
 // "Confirm with" / "check with" is an ask only when a person follows: "confirm with browser
 // snippet 5" is a verification step, not a question (supersuit-dev#3817).
-const ASK = /\bAskUserQuestion\b|\bask (the )?(user|person|operator|owner|human)\b|\b(confirm|check) with (the |your |a |an )?(users?|persons?|people|operators?|owners?|humans?|them)\b/i;
+// "Ask the owner to sign in" requests an action and offers no choice, so it is not an ask unless the
+// verb is a choosing one, the rest says which or whether, or the line ends in a question (superskill#5).
+const ASK = /\bAskUserQuestion\b|\bask (the )?(user|person|operator|owner|human)\b(?!\s+to\s+(?!(?:choose|pick|select|decide)\b)[a-z](?![^?]*\b(?:which|whether)\b)[^?]*$)|\b(confirm|check) with (the |your |a |an )?(users?|persons?|people|operators?|owners?|humans?|them)\b/i;
 const RECOMMENDS = /\brecommend|\bdefault\b/i;
 const SELF_MENU = /\b(would you like|do you want) me to (continue|proceed|keep going|go on)\b|\b(shall|should) I (continue|proceed|keep going)\b|\bwhat would you like (me )?to do next\b|\b(ask|asks|asking|offer|offers|choose|pick)\b[^.]{0,40}\bwhich mode\b|\bwhich mode\b[^.]{0,40}\?/i;
 const FORBIDS = /\b(never|don't|do not|not|no|avoid|instead of|banned)\b/i;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.2 (unreleased)
+
+- **`asks-with-recommendation` no longer flags "ask the owner to <verb>"** (superskill#5, reported by
+  @mitrakehoe). "If the sign-in has expired, ask the owner to sign in, then continue" requests an
+  action and offers no choice, so there is nothing to recommend. It is still an ask when the verb is
+  choose, pick, select or decide, when the rest of the line says which or whether, or when the line
+  ends in a question: "ask the owner which account to use" and "ask the user to choose a folder"
+  still warn.
 ## 0.11.1 (2026-11-24)
 
 - **`asks-with-recommendation` reads "confirm with" and "check with" as an ask only when a person

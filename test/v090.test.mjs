@@ -77,6 +77,23 @@ test("GUARD: confirm with / check with counts as an ask only when a person follo
   assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\nCheck with the person which template to use.\n")), ["warn"]);
 });
 
+test("GUARD: \"ask the <person> to <verb>\" is a request for an action, not a choice (superskill#5)", () => {
+  // An action the person takes: nothing to recommend.
+  for (const line of [
+    "If the sign-in has expired, ask the owner to sign in, then continue.",
+    "Ask the user to plug in the phone.",
+    "Ask the operator to approve the card on their phone.",
+  ]) assert.deepEqual(sev("asks-with-recommendation", variant(`# S\n\n${line}\n`)), [], line);
+  // Still a choice: which/what, a pick between options, or a question.
+  for (const line of [
+    "Ask the owner which account to use.",
+    "Ask the user to choose a folder.",
+    "Ask the operator to pick between the two drafts.",
+    "Ask the owner to say whether the draft is ready?",
+    "Ask the user to say whether the draft is ready.",
+  ]) assert.deepEqual(sev("asks-with-recommendation", variant(`# S\n\n${line}\n`)), ["warn"], line);
+});
+
 test("asks-with-recommendation ignores code fences and superskill-ignore lines", () => {
   assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\n```\nAsk the user which folder.\n```\n")), []);
   assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\nAsk the user which folder. <!-- superskill-ignore -->\n")), []);
