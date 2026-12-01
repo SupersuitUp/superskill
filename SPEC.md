@@ -1,6 +1,6 @@
 # The superskill standard
 
-**Version 0.11.2** (unreleased). The reference checker is `@supersuit/superskill`; where this
+**Version 0.12.0** (unreleased). The reference checker is `@supersuit/superskill`; where this
 document and the checker disagree, the checker has a bug.
 
 A **superskill** runs on frontier intelligence, is fixed every time it gets something wrong, and
@@ -93,7 +93,7 @@ ask, it asks once, leads with its recommendation, and says what the answer frees
 | `compatibility-length` | fail | `compatibility`, if present, is at most 500 characters |
 | `metadata-string-map` | fail | `metadata`, if present, maps string keys to string values. `reads_before_acting` and `writes_back` (and their deprecated aliases `reads` and `writes`) may instead be a list of entries (0.11.0) |
 | `metadata-reads-writes` | fail, warn | when `metadata.reads_before_acting` or `metadata.writes_back` is a list of entries: each entry has `root` (`operator` or `company`), `file`, and `facts`, a non-empty list of named facts. A fact that only restates the file (its path, its name, "the whole file", "everything in it") fails, named. The body has a step or heading "What this skill reads first" naming every `reads_before_acting` file, and "What this skill writes back" naming every `writes_back` file (the title starts a heading, a list item or a bold lead-in; a mention in a sentence is not a step); a missing step or an unnamed file fails, with a sentence naming what is missing. A body step that no metadata declares warns. The old names `reads` and `writes` are read when the new name is absent, and warn as deprecated; when both are set the new name wins and the old one warns as ignored. The 0.8 kinds string and a skill declaring neither are not checked against the body. |
-| `metadata-requires` | fail, warn | `metadata.requires`, if present, is a comma-separated list of `kind:value` tokens, each optionally ending in `?`. A token that is not `kind:value` fails, named. A known kind whose value has the wrong shape fails, named, with the shape: `skill:<namespace>:<name>`, `brand:universe`, `key:NAME` in upper snake case, `tool:<program>` with no spaces, `narrator:<lowercase name>`, `app:<name as in Applications>`, `python:<import name>` (0.11.2). A kind other than `skill`, `brand`, `key`, `tool`, `narrator`, `app` or `python` warns. |
+| `metadata-requires` | fail, warn | `metadata.requires`, if present, is a comma-separated list of `kind:value` tokens, each optionally ending in `?`. A token that is not `kind:value` fails, named. A known kind whose value has the wrong shape fails, named, with the shape: `skill:<namespace>:<name>`, `brand:universe`, `key:NAME` in upper snake case, `tool:<program>` with no spaces, `narrator:<lowercase name>`, `app:<name as in Applications>`, `python:<import name>` (0.12.0), `harness:claude-code`, `harness:codex` or `harness:qwen-code` (0.12.0). A `harness` token with `?` fails: a harness is never optional. A kind other than `skill`, `brand`, `key`, `tool`, `narrator`, `app`, `python` or `harness` warns. |
 | `body-size` | info | reports lines and estimated tokens (characters / 4) once the body passes about 5000 tokens. Length alone is never a defect. |
 | `rules-above-the-fold` | warn | in a body past about 5000 tokens, every hard rule (a shouted NEVER, ALWAYS, MUST, DO NOT, REFUSE, or a bolded **Never ...** command, outside code fences) appears in the first 5000 tokens, either there or restated there. After compaction Claude Code keeps only that much of each invoked skill. |
 | `reference-says-when` | warn | every link from SKILL.md to a markdown file sits on a line that says when to read it (before, when, if, for, read ...). Step files (`steps/<step>.md`) are the recommended way to keep a long skill's detail out of the always-loaded body: they are read fresh when the step comes up, so compaction does not lose them. |
@@ -427,10 +427,18 @@ metadata:
 Each token is `kind:value`. A trailing `?` marks a need the skill can run without. The kinds are
 `tool` (a program on the PATH), `app` (a desktop app), `python` (a module Python can import),
 `key` (a named credential; a check reads that it is set, never its value), `skill` (another skill,
-`skill:<namespace>:<name>`), `brand` (`brand:universe`) and `narrator` (a local voice). There are
+`skill:<namespace>:<name>`), `brand` (`brand:universe`), `narrator` (a local voice) and `harness`
+(0.12.0; a harness the skill runs in: `claude-code`, `codex` or `qwen-code`). There are
 no versions and no alternatives, and the platform goes in `compatibility`. The doctor checks the
 grammar only. Whether this computer has each need is the harness's check, made at the skill's
 start, and that check never starts a program: it looks at the disk.
+
+**A skill that runs only in some harnesses (0.12.0)** names each one: `requires: "harness:claude-code"`.
+Several `harness` tokens mean any one of them. The check at the skill's start reads which harness
+this session runs in, and stops the skill with a plain sentence in any other ("this skill runs in
+Claude Code, and this session runs in Codex"). When the check cannot tell which harness runs, it
+says so and does not stop the skill. A skill with no `harness` token runs in any harness. A
+`harness` token never ends in `?`.
 
 ## Collections and plugins
 

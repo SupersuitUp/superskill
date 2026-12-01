@@ -137,6 +137,14 @@ test("metadata-requires fails a known kind whose value has the wrong shape, and 
   assert.match(out[1].fix, /key:NAME/);
 });
 
+test("metadata-requires takes harness tokens: each names a harness the skill runs in, never optional (0.12.0)", () => {
+  assert.deepEqual(check("metadata-requires", variant(fm(`name: valid-basic\n${GOOD_DESC}\nmetadata:\n  requires: "tool:node, harness:claude-code, harness:codex"`))), []);
+  const bad = check("metadata-requires", variant(fm(`name: valid-basic\n${GOOD_DESC}\nmetadata:\n  requires: "harness:cursor, harness:codex?"`)));
+  assert.equal(bad.filter((x) => x.severity === "fail").length, 2, JSON.stringify(bad));
+  assert.match(bad.map((x) => x.message + " " + x.fix).join(" | "), /harness:cursor.*harness:claude-code/);
+  assert.match(bad.map((x) => x.message + " " + x.fix).join(" | "), /harness:codex\?.*cannot be optional/);
+});
+
 test("metadata-requires warns on an unknown kind and says nothing when there is no requires line", () => {
   const out = check("metadata-requires", variant(fm(`name: valid-basic\n${GOOD_DESC}\nmetadata:\n  requires: "os:mac"`)));
   assert.deepEqual(out.map((x) => x.severity), ["warn"]);

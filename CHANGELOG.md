@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.11.2 (unreleased)
+## 0.12.0 (unreleased)
+
+- **`metadata.requires` takes a `harness` kind** (Supersuit, 2026-12-01). A skill that works in only
+  some harnesses names each one, `harness:claude-code`, `harness:codex` or `harness:qwen-code`, and the
+  harness's own check at the skill's start stops it with a plain sentence in any other. Several tokens
+  mean any one of them. A `harness` token with `?` fails, because a harness is never optional; another
+  value fails with the shape to write. A skill with no `harness` token runs in any harness, as before.
 
 - **`metadata-requires` checks each known kind's value** (SupersuitUp/hypercontext#10). The doctor
   checked only that a token was `kind:value`, so `skill:abu` (no namespace), `key:elevenlabs` or
