@@ -68,7 +68,7 @@ export function restatesFile(fact, file) {
 const FOLD_TOKENS = 5000;
 
 /** The kinds a `metadata.requires` token may name (0.10.0). Another kind warns; it never fails. */
-export const REQUIRES_KINDS = Object.freeze(["skill", "brand", "key", "tool", "narrator", "app", "python"]);
+export const REQUIRES_KINDS = Object.freeze(["skill", "brand", "key", "tool", "narrator", "app", "python", "harness"]);
 /**
  * The shape of each known kind's value, and how to write it (SupersuitUp/hypercontext#10). The same
  * shapes as Supersuit's reader (supersuit-requirements.mjs VALUE), which refuses the whole line on a
@@ -82,6 +82,9 @@ export const REQUIRES_VALUES = Object.freeze({
   narrator: [/^[a-z0-9-]+$/, "write the narrator's lowercase name, such as narrator:kokoro"],
   app: [/^[A-Za-z0-9][A-Za-z0-9 ._+-]*$/, "write the app's name as it shows in Applications, such as app:Google Chrome"],
   python: [/^[A-Za-z_][A-Za-z0-9_]*$/, "write the module's import name, such as python:numpy"],
+  // A harness token names a harness the skill runs in (0.12.0). Several are any one of them, and the
+  // harness's own check stops the skill in any other. It is never optional: a skill runs in a harness or not.
+  harness: [/^(claude-code|codex|qwen-code)$/, "write harness:claude-code, harness:codex or harness:qwen-code, one token for each harness the skill runs in"],
 });
 // A hard rule is shouted (NEVER, ALWAYS, MUST) or bolded as a command (**Never ...**).
 const HARD_RULE = { test: (l) => /\b(NEVER|ALWAYS|MUST|DO NOT|DON'T|REFUSES?)\b/.test(l) || /\*\*(never|always|do not|don't|refuse)\b/i.test(l) };
@@ -401,6 +404,11 @@ export const skillRules = defineRules([
       for (const raw of m.requires.split(",").map((t) => t.trim()).filter(Boolean)) {
         const body = raw.endsWith("?") ? raw.slice(0, -1) : raw;
         const t = /^([a-z][a-z0-9-]*):(\S(?:.*\S)?)$/.exec(body);
+        if (t && t[1] === "harness" && raw.endsWith("?")) {
+          out.push(f("fail", `metadata.requires token "${raw}": a harness cannot be optional`,
+            "Leave the ? off. Name each harness the skill runs in with its own harness token; a skill with no harness token runs in any harness."));
+          continue;
+        }
         if (!t) {
           out.push(f("fail", `metadata.requires token "${raw}" is not kind:value`,
             `Write each need as kind:value, such as tool:ffmpeg or app:Google Chrome; end it with ? when the skill runs without it. The kinds are ${REQUIRES_KINDS.join(", ")}.`));
