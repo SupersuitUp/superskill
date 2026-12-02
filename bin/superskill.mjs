@@ -9,6 +9,8 @@ const COMMANDS = {
   miss: "../src/commands/miss.mjs",
   misses: "../src/commands/miss.mjs",
   fix: "../src/commands/fix.mjs",
+  eval: "../src/commands/eval.mjs",
+  "merge-driver": "../src/commands/merge-driver.mjs",
   approve: "../src/commands/approve.mjs",
   collection: "../src/commands/collection.mjs",
   snippet: "../src/commands/snippet.mjs",
@@ -23,6 +25,8 @@ Commands:
   init <path>                  add missing evals, triggers, goldens and MISSES.md
   miss <path> "<what>"         log a miss
   fix <path> <miss-id> --eval  close a miss with the regression eval that guards it
+  eval add <path> --prompt     add an eval case under a merge-safe id
+  merge-driver --install       merge MISSES.md and evals.json entry by entry in this repo
   approve <path> <golden>      record a person's approval of a golden (terminal only)
   collection <folder>          listing budget, cut-off descriptions, overlapping skills
   retro <path>                 after a run that went wrong: who fixes the skill, and how

@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs, clock, UsageError } from "../args.mjs";
 import { skillDir, today } from "./common.mjs";
-import { readMisses, appendMisses, nextMissId } from "../misses.mjs";
+import { readMisses, appendMisses, mintMissId } from "../misses.mjs";
 import { ledgerPaths, ledgerMisses } from "../ledger.mjs";
 import { parseSkillFile } from "../frontmatter.mjs";
 
@@ -32,7 +32,8 @@ export async function run(argv) {
   const fresh = paths.flatMap((p) => ledgerMisses(p, known, name));
   const all = [...existing];
   const entries = fresh.map((m) => {
-    const e = { ...m, id: nextMissId(all), date: m.date || today(clock(a.flags)) };
+    const date = m.date || today(clock(a.flags));
+    const e = { ...m, id: mintMissId(all, date), date };
     all.push(e);
     return e;
   });

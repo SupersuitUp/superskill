@@ -80,12 +80,13 @@ test("init --from-session on an existing evals.json appends the next free sN", (
 
 // ---- miss / fix
 
-test("miss appends an open entry with the next id and today's date", () => {
+test("miss appends an open entry with a merge-safe id and today's date", () => {
   const d = copySkill("superskill");
   const r = run("miss", d, "Listed a task twice again", "--expected", "One line per task");
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /m2/);
-  const m = readMisses(d).find((x) => x.id === "m2");
+  const id = r.stdout.split(" ")[0];
+  assert.match(id, /^m-20260928-[0-9a-f]{6}$/);
+  const m = readMisses(d).find((x) => x.id === id);
   assert.deepEqual([m.date, m.status, m.what, m.expected], ["2026-09-28", "open", "Listed a task twice again", "One line per task"]);
 });
 
@@ -99,12 +100,13 @@ test("miss takes --text-file, --expected-file and --quote-file, trimmed", () => 
   writeFileSync(join(t, "quote.md"), "  why main  \n");
   const r = run("miss", d, "--text-file", join(t, "what.md"), "--expected-file", join(t, "expected.md"), "--quote-file", join(t, "quote.md"));
   assert.equal(r.status, 0, r.stderr);
-  const m = readMisses(d).find((x) => x.id === "m2");
+  const m = readMisses(d).at(-1);
   assert.deepEqual([m.what, m.expected, m.quote], ["Ran `git push` from the wrong checkout.", "Push from the worktree.", "why main"]);
 });
 
 test("miss refuses text given twice, and a missing or empty text file", () => {
   const d = copySkill("superskill");
+  const before = readMisses(d).length;
   const t = tmp();
   writeFileSync(join(t, "what.md"), "Something went wrong.\n");
   writeFileSync(join(t, "empty.md"), "  \n");
@@ -116,32 +118,32 @@ test("miss refuses text given twice, and a missing or empty text file", () => {
   assert.equal(missing.status, 2);
   assert.match(missing.stderr, /nope\.md/);
   assert.equal(run("miss", d, "--text-file", join(t, "empty.md")).status, 2);
-  assert.equal(readMisses(d).find((x) => x.id === "m2"), undefined, "nothing was logged");
+  assert.equal(readMisses(d).length, before, "nothing was logged");
 });
 
 test("miss creates MISSES.md when absent", () => {
   const d = copySkill("valid-basic");
   assert.equal(run("miss", d, "wrong").status, 0);
-  assert.equal(readMisses(d)[0].id, "m1");
+  assert.match(readMisses(d)[0].id, /^m-\d{8}-[0-9a-f]{6}$/);
 });
 
 test("fix closes a miss with a real eval id", () => {
   const d = copySkill("superskill");
-  run("miss", d, "x");
-  const r = run("fix", d, "m2", "--eval", "2", "--commit", "deadbee");
+  const id = run("miss", d, "x").stdout.split(" ")[0];
+  const r = run("fix", d, id, "--eval", "2", "--commit", "deadbee");
   assert.equal(r.status, 0, r.stderr + r.stdout);
-  const m = readMisses(d).find((x) => x.id === "m2");
+  const m = readMisses(d).find((x) => x.id === id);
   assert.deepEqual([m.status, m.eval, m.fix], ["fixed", "2", "deadbee"]);
 });
 
 test("fix refuses without a regression eval, or with one that does not exist", () => {
   const d = copySkill("superskill");
-  run("miss", d, "x");
-  assert.equal(run("fix", d, "m2").status, 2, "missing --eval is a usage error");
-  const r = run("fix", d, "m2", "--eval", "nope");
+  const id = run("miss", d, "x").stdout.split(" ")[0];
+  assert.equal(run("fix", d, id).status, 2, "missing --eval is a usage error");
+  const r = run("fix", d, id, "--eval", "nope");
   assert.equal(r.status, 1);
   assert.match(r.stderr, /nope/);
-  assert.equal(readMisses(d).find((x) => x.id === "m2").status, "open");
+  assert.equal(readMisses(d).find((x) => x.id === id).status, "open");
   assert.equal(run("fix", d, "m7", "--eval", "2").status, 1, "unknown miss");
 });
 

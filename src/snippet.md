@@ -9,8 +9,9 @@ Skills in this project are held to the superskill standard: https://supersuit.wi
 - **Whenever a skill needed correcting** (the person redirected you, fixed its output, or you
   worked around it), log it before moving on:
   `npx @supersuit/superskill miss <skill-folder> "<what happened>" --expected "<what should have>"`
-  When you fix it, add an eval that would catch it again and close it with
-  `npx @supersuit/superskill fix <skill-folder> <miss-id> --eval <eval-id>`.
+  When you fix it, add an eval that would catch it again
+  (`npx @supersuit/superskill eval add <skill-folder> --prompt "..." --expect "..."` prints its id)
+  and close it with `npx @supersuit/superskill fix <skill-folder> <miss-id> --eval <eval-id>`.
 - **After any run of a skill that did not go cleanly** (a tool failed, the person corrected it),
   judge the run before moving on: what did the skill not know, or tell you wrong? If the skill is
   at fault, `npx @supersuit/superskill retro <skill-folder>` says who fixes it. If you own it (a

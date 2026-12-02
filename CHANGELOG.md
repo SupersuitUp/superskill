@@ -2,6 +2,18 @@
 
 ## 0.12.0 (unreleased)
 
+- **Miss and eval ids are merge-safe, and a merge driver keeps both sides' entries** (superskill#3).
+  An id was the next number after the highest in the file, so two branches from one base that each
+  logged a miss on one skill took the same `m14` and the same eval `9`, and conflicted on
+  `MISSES.md` and `evals/evals.json`. `superskill miss` and `miss import` now write
+  `m-<YYYYMMDD>-<6 hex>`, and the new `superskill eval add` writes a case under
+  `e-<YYYYMMDD>-<6 hex>` (or a named `--id`, refused when taken) and prints the id for
+  `fix --eval`. Old ids (`m1`, `9`) read everywhere. Distinct ids still append at the same end of
+  the file, so `superskill merge-driver --install` adds `.gitattributes` lines and sets a git merge
+  driver that merges those two files entry by entry: both sides' new entries are kept, two old
+  `m<N>` that collide keep ours and rename theirs, and only one entry changed two ways stops for a
+  person. `nextMissId` stays exported for callers that pinned it; superskill no longer writes it.
+
 - **`metadata.requires` takes a `harness` kind** (Supersuit, 2026-12-01). A skill that works in only
   some harnesses names each one, `harness:claude-code`, `harness:codex` or `harness:qwen-code`, and the
   harness's own check at the skill's start stops it with a plain sentence in any other. Several tokens

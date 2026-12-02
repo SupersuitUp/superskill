@@ -65,7 +65,7 @@ export function decideOwner(where = {}, skill = "the skill", how = {}) {
       why: `${skill} is this person's own skill`,
       steps: [
         `Fix the instruction that sent the run wrong, ${where.checkout ? `in its source folder, ${where.checkout}, never the installed copy` : "in place"}${fixWith}. Correct the rule; never add a note about this run.`,
-        `Log the miss and guard it: superskill miss <folder> "<what went wrong>", an eval in evals/evals.json that fails without the fix, then superskill fix <folder> <miss-id> --eval <id>.`,
+        `Log the miss and guard it: superskill miss <folder> "<what went wrong>", an eval that fails without the fix (superskill eval add <folder> --prompt "..." --expect "..." prints its id), then superskill fix <folder> <miss-id> --eval <id>.`,
         `Bump its version (metadata.version in the frontmatter if it carries one) and commit. The commit is the new version the next run is measured against.`,
       ],
     };

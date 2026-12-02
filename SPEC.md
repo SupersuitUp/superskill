@@ -163,7 +163,9 @@ metadata:
 }
 ```
 
-`id` is an integer or a string (misses and `init --from-session` use strings like `m1`, `s1`).
+`id` is an integer or a string. `superskill eval add` writes `e-<YYYYMMDD>-<6 hex>` (0.12.0), which two
+branches adding a case at once never share; `init --from-session` writes `s1`, `s2`, ...; an older
+file's integers and any named id (`draft-survives-restart`) stay valid.
 `files` are paths relative to the skill, copied into the run folder. An expectation is either a
 machine check or a plain-language statement:
 
@@ -255,17 +257,30 @@ like `goldens/<id>/`. A miss is closed only by an eval or golden that ships with
 ```markdown
 # Misses
 
-## m1 · 2026-09-20 · fixed
+## m-20260920-3fa9c1 · 2026-09-20 · fixed
 - What happened: A task listed twice showed up twice in the note.
 - Should have: Merged duplicates into one line.
 - Fix: a1b2c3d
-- Eval: m1
+- Eval: e-20260920-b07d2e
 - Quote: "why is Atlas in here twice"     (optional)
 - Source: freedom-ledger inv_2026-09-20T10-00-00Z_ab12   (optional)
 ```
 
-Headings are `## <id> · <YYYY-MM-DD> · <open|fixed>`; `|` or `-` also separate. Ids are `m1`,
-`m2`, ... Other headings are ignored. A field runs on over indented lines that follow it.
+Headings are `## <id> · <YYYY-MM-DD> · <open|fixed>`; `|` or `-` also separate. Ids are
+`m-<YYYYMMDD>-<6 hex>`, written by `superskill miss` from 0.12.0; files written before keep `m1`,
+`m2`, ..., and both forms read everywhere. Other headings are ignored. A field runs on over indented
+lines that follow it.
+
+**Ids are merge-safe (0.12.0, superskill#3).** An id used to be the next number after the highest
+one in the file, so two branches from one base that each logged a miss took the same id and
+conflicted. A new id carries the date and random hex, so two writers never share one; order comes
+from the date field and the file, never the number. Two branches still both append to the end of
+`MISSES.md` and `evals/evals.json`, which git's line merge calls a conflict, so `superskill
+merge-driver --install` sets a git merge driver for those two files that merges entry by entry: an
+entry one side changed takes that side, entries both sides added are both kept (two old-style ids
+that collide keep ours and give theirs a new id), lines both sides added to another section are all
+kept, and only one entry changed two different ways stops for a person. An eval id both sides added
+with different cases also stops, because a miss's `- Eval:` line may name it.
 
 **`MISSES.md` is where a skill's history lives (0.6.0).** `SKILL.md` is instructions, loaded on
 every run; the story of the incident that earned a rule is history, and Anthropic's authoring
@@ -273,7 +288,7 @@ guidance is to keep time-sensitive content out of instructions. So a story becom
 
 | Field | Holds |
 |---|---|
-| id, date | `m<N>`, and the date the incident happened (not the date it was written down) |
+| id, date | `m-<YYYYMMDD>-<6 hex>` (an older file's `m<N>` stays valid), and the date the incident happened (not the date it was written down) |
 | What happened | the incident, in full: what the skill did, what it cost, what was noticed |
 | Should have | what the skill should have done |
 | Fix | the commit, or the rule now in `SKILL.md` that the incident earned |

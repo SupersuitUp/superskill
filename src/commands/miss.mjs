@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs, clock, UsageError } from "../args.mjs";
 import { skillDir, today } from "./common.mjs";
-import { readMisses, appendMisses, nextMissId } from "../misses.mjs";
+import { readMisses, appendMisses, mintMissId } from "../misses.mjs";
 
 export const help = `superskill miss <skill> "<what happened>" [--expected "<what should have>"] [--quote "<what they said>"] [--date YYYY-MM-DD]
 superskill miss <skill> --text-file <file> [--expected-file <file>] [--quote-file <file>] [--date YYYY-MM-DD]
@@ -37,9 +37,9 @@ export async function run(argv) {
   const expected = field(a.flags.expected, a.flags["expected-file"], "expected", "expected-file") || "";
   const quote = field(a.flags.quote, a.flags["quote-file"], "quote", "quote-file") || "";
   const misses = readMisses(dir) || [];
-  const id = nextMissId(misses);
   const date = a.flags.date || today(clock(a.flags));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new UsageError("--date must be YYYY-MM-DD");
+  const id = mintMissId(misses, date);
   appendMisses(dir, [{ id, date, status: "open", what, expected, quote }]);
   process.stdout.write(`${id} logged (open). Close it with: superskill fix ${a._[0]} ${id} --eval <id>\n`);
   return 0;

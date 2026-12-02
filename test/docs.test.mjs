@@ -21,7 +21,7 @@ test("SPEC.md and package.json agree on the version", () => {
 test("README lists every command the CLI dispatches", () => {
   const readme = read("README.md");
   const bin = read("bin/superskill.mjs");
-  const cmds = [...bin.matchAll(/^\s{2}(\w+): "\.\.\/src\/commands\//gm)].map((m) => m[1]).filter((c) => c !== "misses");
+  const cmds = [...bin.matchAll(/^\s{2}"?([\w-]+)"?: "\.\.\/src\/commands\//gm)].map((m) => m[1]).filter((c) => c !== "misses");
   assert.ok(cmds.length >= 7);
   for (const c of cmds) assert.ok(readme.includes(`superskill ${c}`), `README is missing ${c}`);
 });

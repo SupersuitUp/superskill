@@ -25,7 +25,9 @@ test("miss import --freedom-ledger --ledger imports 2 misses, then 0 on rerun", 
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /2 new/);
   const ms = readMisses(d);
-  assert.deepEqual(ms.map((m) => [m.id, m.status, m.source]), [["m1", "open", "freedom-ledger inv_b"], ["m2", "open", "freedom-ledger inv_c"]]);
+  assert.deepEqual(ms.map((m) => [m.status, m.source]), [["open", "freedom-ledger inv_b"], ["open", "freedom-ledger inv_c"]]);
+  for (const m of ms) assert.match(m.id, new RegExp(`^m-${m.date.replace(/-/g, "")}-[0-9a-f]{6}$`));
+  assert.notEqual(ms[0].id, ms[1].id);
   const again = run(home, "miss", "import", d, "--freedom-ledger", "--ledger", LEDGER);
   assert.match(again.stdout, /0 new/);
   assert.equal(readMisses(d).length, 2);
