@@ -216,3 +216,17 @@ test("merge-driver --install is idempotent", () => {
   assert.equal(lines.length, 2);
   assert.match(git(root, "config", "--get", "merge.superskill.driver").stdout, /merge-driver %O %A %B %P/);
 });
+
+// ContinentalWorks/supersuit-dev#6570: a hand-written `## m7 - 2026-11-25` heading (no status) is
+// not parsed as a miss, so the old m<max+1> counted from zero and handed out m1 a second time. A new
+// id must never repeat any `## m...` heading already in the file, parsed or not.
+test("superskill miss never reuses the id of a heading written without a status (supersuit-dev#6570)", () => {
+  const dir = copySkill("valid-basic");
+  writeFileSync(join(dir, "MISSES.md"), "# Misses\n\n## m1 - 2026-11-25\n- What happened: an old story\n\n## m7 - 2026-11-25\n- What happened: another\n");
+  const r = run(dir, "miss", dir, "It did the wrong thing.");
+  assert.equal(r.status, 0, r.stderr);
+  const id = (r.stdout.match(/^(\S+) logged/) || [])[1];
+  const heads = [...readFileSync(join(dir, "MISSES.md"), "utf8").matchAll(/^##\s+(m[\w-]+)/gm)].map((x) => x[1]);
+  assert.equal(heads.filter((h) => h === id).length, 1, `${id} appears more than once: ${heads.join(", ")}`);
+  assert.match(id, NEW_MISS);
+});

@@ -1,6 +1,6 @@
 # The superskill standard
 
-**Version 0.12.0** (unreleased). The reference checker is `@supersuit/superskill`; where this
+**Version 0.12.1**. The reference checker is `@supersuit/superskill`; where this
 document and the checker disagree, the checker has a bug.
 
 A **superskill** runs on frontier intelligence, is fixed every time it gets something wrong, and
@@ -163,7 +163,7 @@ metadata:
 }
 ```
 
-`id` is an integer or a string. `superskill eval add` writes `e-<YYYYMMDD>-<6 hex>` (0.12.0), which two
+`id` is an integer or a string. `superskill eval add` writes `e-<YYYYMMDD>-<6 hex>` (0.12.1), which two
 branches adding a case at once never share; `init --from-session` writes `s1`, `s2`, ...; an older
 file's integers and any named id (`draft-survives-restart`) stay valid.
 `files` are paths relative to the skill, copied into the run folder. An expectation is either a
@@ -267,11 +267,11 @@ like `goldens/<id>/`. A miss is closed only by an eval or golden that ships with
 ```
 
 Headings are `## <id> · <YYYY-MM-DD> · <open|fixed>`; `|` or `-` also separate. Ids are
-`m-<YYYYMMDD>-<6 hex>`, written by `superskill miss` from 0.12.0; files written before keep `m1`,
+`m-<YYYYMMDD>-<6 hex>`, written by `superskill miss` from 0.12.1; files written before keep `m1`,
 `m2`, ..., and both forms read everywhere. Other headings are ignored. A field runs on over indented
 lines that follow it.
 
-**Ids are merge-safe (0.12.0, superskill#3).** An id used to be the next number after the highest
+**Ids are merge-safe (0.12.1, superskill#3).** An id used to be the next number after the highest
 one in the file, so two branches from one base that each logged a miss took the same id and
 conflicted. A new id carries the date and random hex, so two writers never share one; order comes
 from the date field and the file, never the number. Two branches still both append to the end of

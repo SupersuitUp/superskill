@@ -2,7 +2,7 @@
 // skill's history lives (0.6.0): the story of the incident that earned a rule goes here, and
 // SKILL.md keeps only the rule and a one-line why.
 //
-//   ## m-20260920-3fa9c1 · 2026-09-20 · fixed      (before 0.12.0: m1, m2, ... still read)
+//   ## m-20260920-3fa9c1 · 2026-09-20 · fixed      (before 0.12.1: m1, m2, ... still read)
 //   - What happened: ...                (an indented line under a field continues it)
 //   - Should have: ...
 //   - Fix: <commit sha or note: the rule now in SKILL.md>
@@ -20,7 +20,7 @@ miss blocks the superskill level; a fixed miss must name the eval that would cat
 Written by \`superskill miss\` and \`superskill fix\`, and readable by hand.
 `;
 
-// An id is m-<YYYYMMDD>-<hex> (0.12.0, merge-safe) or the older m<N>.
+// An id is m-<YYYYMMDD>-<hex> (0.12.1, merge-safe) or the older m<N>.
 export const MISS_ID = "m-\\d{8}-[0-9a-f]{4,}|m\\d+";
 const HEAD_RE = new RegExp(`^##\\s+(${MISS_ID})\\s*[·|\\-–]\\s*(\\d{4}-\\d{2}-\\d{2})\\s*[·|\\-–]\\s*(open|fixed)\\s*$`, "i");
 const FIELDS = { "what happened": "what", "should have": "expected", fix: "fix", eval: "eval", quote: "quote", source: "source" };
@@ -74,7 +74,7 @@ export function mintMissId(misses, date) {
   return mintId("m", date, new Set(misses.map((m) => m.id)));
 }
 
-/** The pre-0.12.0 id, m<max+1>. Kept for callers that pinned it; superskill no longer writes it. */
+/** The pre-0.12.1 id, m<max+1>. Kept for callers that pinned it; superskill no longer writes it. */
 export function nextMissId(misses) {
   const n = misses.reduce((max, m) => Math.max(max, /^m\d+$/.test(m.id) ? Number(m.id.slice(1)) : 0), 0);
   return `m${n + 1}`;

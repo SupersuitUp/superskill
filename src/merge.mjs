@@ -115,7 +115,7 @@ export function mergeMissesText(base, ours, theirs) {
 /**
  * Merge three versions of an evals/evals.json by case id. Returns { text, conflict, why }. Both
  * sides adding one id with different cases is a conflict: a miss's `- Eval:` line may name that id,
- * and only a person can say which case it meant. Ids minted by superskill 0.12.0 never collide.
+ * and only a person can say which case it meant. Ids minted by superskill 0.12.1 never collide.
  */
 export function mergeEvalsText(base, ours, theirs) {
   let b, o, t;
