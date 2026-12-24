@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.2
+
+- **Every Codex eval run states its own limits** (hypercontext#26). The runner passed no sandbox and
+  no approval setting, so a run took both from the operator's own Codex settings, and an automatic
+  reviewer or an allow rule could let a command leave the sandbox. A case now runs with
+  `--sandbox workspace-write` in its own run folder, a grader or trigger question with
+  `--sandbox read-only`, and all of them with approvals off and `--ignore-rules`.
+
 ## 0.12.1
 
 - **Miss and eval ids are merge-safe, and a merge driver keeps both sides' entries** (superskill#3, ContinentalWorks/supersuit-dev#6570).

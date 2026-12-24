@@ -9,9 +9,16 @@ import { sandboxEnv } from "./env.mjs";
 
 export const name = "codex";
 
-function call(prompt, cwd, model) {
+/**
+ * The limits every eval run states for itself, so the operator's own Codex settings and `.rules`
+ * files cannot widen them (hypercontext#26). A case may write its run folder and nothing else; a
+ * grader or trigger question only reads.
+ */
+export const limits = (sandbox) => ["--sandbox", sandbox, "--ignore-rules", "-c", 'approval_policy="never"', "-c", 'approvals_reviewer="user"'];
+
+function call(prompt, cwd, model, sandbox) {
   const out = join(cwd, ".superskill-last-message.txt");
-  const args = ["exec", "--skip-git-repo-check", "-C", cwd, "-o", out];
+  const args = ["exec", ...limits(sandbox), "--skip-git-repo-check", "-C", cwd, "-o", out];
   if (model) args.push("-m", model);
   args.push(prompt);
   const t0 = Date.now();
@@ -24,12 +31,12 @@ function call(prompt, cwd, model) {
 
 export function runCase({ skillDir, skillName, prompt, files, withSkill, model }) {
   const cwd = prepareWorkspace({ skillDir, skillName, files, linkAt: withSkill ? ".agents/skills" : null });
-  return { ...call(prompt, cwd, model), cwd };
+  return { ...call(prompt, cwd, model, "workspace-write"), cwd };
 }
 
 export function ask(prompt, { model } = {}) {
   const cwd = prepareWorkspace({ skillDir: null, skillName: null });
-  return call(prompt, cwd, model).output;
+  return call(prompt, cwd, model, "read-only").output;
 }
 
 /**
@@ -38,7 +45,7 @@ export function ask(prompt, { model } = {}) {
  */
 export function triggerCase({ skillDir, skillName, query, model }) {
   const cwd = prepareWorkspace({ skillDir, skillName, linkAt: ".agents/skills" });
-  const args = ["exec", "--json", "--skip-git-repo-check", "-C", cwd];
+  const args = ["exec", "--json", ...limits("read-only"), "--skip-git-repo-check", "-C", cwd];
   if (model) args.push("-m", model);
   args.push(query);
   const r = spawnSync("codex", args, { cwd, env: sandboxEnv(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 15 * 60 * 1000 });

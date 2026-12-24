@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, existsSync, mkdtempSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BIN, FIX, copySkill } from "./helpers.mjs";
@@ -99,5 +99,27 @@ test("the real harnesses spawn with the sandbox environment", () => {
   for (const f of ["claude.mjs", "codex.mjs"]) {
     const src = readFileSync(join(import.meta.dirname, "..", "src", "run", f), "utf8");
     assert.match(src, /spawnSync\("(claude|codex)", args, \{[^}]*env: sandboxEnv\(\)/, `${f} must pass sandboxEnv() to its child`);
+  }
+});
+
+test("every Codex eval run states its own limits, whatever the operator's Codex settings say (hypercontext#26)", async () => {
+  const bin = mkdtempSync(join(tmpdir(), "ss-codex-")), log = join(bin, "args.jsonl");
+  writeFileSync(join(bin, "codex"), `#!${process.execPath}\nrequire("fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + "\\n");\n`, { mode: 0o755 });
+  const codex = await import("../src/run/codex.mjs");
+  const oldPath = process.env.PATH;
+  process.env.PATH = `${bin}:${oldPath}`;
+  try {
+    const skillDir = copySkill("tested");
+    codex.runCase({ skillDir, skillName: "tested", prompt: "p", files: [], withSkill: true });
+    codex.ask("grade this");
+    codex.triggerCase({ skillDir, skillName: "tested", query: "q" });
+  } finally { process.env.PATH = oldPath; }
+  const runs = readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.equal(runs.length, 3);
+  assert.deepEqual(runs.map((a) => a[a.indexOf("--sandbox") + 1]), ["workspace-write", "read-only", "read-only"]);
+  for (const a of runs) {
+    assert.ok(a.includes("--ignore-rules"), "an allow rule cannot let a command out");
+    const pins = a.filter((x, i) => a[i - 1] === "-c");
+    assert.deepEqual(pins, ['approval_policy="never"', 'approvals_reviewer="user"']);
   }
 });
