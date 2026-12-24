@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.3
+
+- **A line quoted in backticks is not an ask** (ContinentalWorks/supersuit-dev#8056). A sentence that
+  named a tool's own output, such as `ASK THE OPERATOR`, was warned as a question with no
+  recommendation. The same words outside backticks still are.
+
 ## 0.12.2
 
 - **Every Codex eval run states its own limits** (hypercontext#26). The runner passed no sandbox and

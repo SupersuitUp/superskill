@@ -167,6 +167,8 @@ const str = (v) => (typeof v === "string" ? v : "");
 // "Ask the owner to sign in" requests an action and offers no choice, so it is not an ask unless the
 // verb is a choosing one, the rest says which or whether, or the line ends in a question (superskill#5).
 const ASK = /\bAskUserQuestion\b|\bask (the )?(user|person|operator|owner|human)\b(?!\s+to\s+(?!(?:choose|pick|select|decide)\b)[a-z](?![^?]*\b(?:which|whether)\b)[^?]*$)|\b(confirm|check) with (the |your |a |an )?(users?|persons?|people|operators?|owners?|humans?|them)\b/i;
+/** A line in backticks is quoted from a tool, so it asks nobody; the board tool's own name still does. */
+const asks = (text) => /\bAskUserQuestion\b/.test(text) || ASK.test(text.replace(/`[^`\n]*`/g, " "));
 const RECOMMENDS = /\brecommend|\bdefault\b/i;
 const SELF_MENU = /\b(would you like|do you want) me to (continue|proceed|keep going|go on)\b|\b(shall|should) I (continue|proceed|keep going)\b|\bwhat would you like (me )?to do next\b|\b(ask|asks|asking|offer|offers|choose|pick)\b[^.]{0,40}\bwhich mode\b|\bwhich mode\b[^.]{0,40}\?/i;
 const FORBIDS = /\b(never|don't|do not|not|no|avoid|instead of|banned)\b/i;
@@ -535,7 +537,7 @@ export const skillRules = defineRules([
       const out = [];
       for (const doc of attentionDocs(ctx)) {
         for (const para of paragraphs(doc.text)) {
-          const ask = para.lines.find((l) => !l.text.includes(IGNORE) && ASK.test(l.text));
+          const ask = para.lines.find((l) => !l.text.includes(IGNORE) && asks(l.text));
           if (!ask || RECOMMENDS.test(para.lines.map((l) => l.text).join(" "))) continue;
           const line = ask.lineNo + doc.offset;
           out.push(f("warn", `${doc.path}:${line} asks the person with no recommendation: "${ask.text.trim().slice(0, 80)}"`, "Lead the question with the answer the skill would pick, marked (Recommended) or named as the default, and say what the answer frees. If the skill can decide it, decide it instead of asking.", { file: doc.path, line }));

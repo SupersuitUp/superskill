@@ -94,6 +94,12 @@ test("GUARD: \"ask the <person> to <verb>\" is a request for an action, not a ch
   ]) assert.deepEqual(sev("asks-with-recommendation", variant(`# S\n\n${line}\n`)), ["warn"], line);
 });
 
+test("GUARD: a line quoted from a tool in backticks asks nobody (supersuit-dev#8056)", () => {
+  assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\nA save can end with a line that starts `ASK THE OPERATOR` and names the longest sections.\n")), []);
+  // The same words outside the backticks still ask.
+  assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\nRead `out.txt`, then ask the operator which section to cut.\n")), ["warn"]);
+});
+
 test("asks-with-recommendation ignores code fences and superskill-ignore lines", () => {
   assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\n```\nAsk the user which folder.\n```\n")), []);
   assert.deepEqual(sev("asks-with-recommendation", variant("# S\n\nAsk the user which folder. <!-- superskill-ignore -->\n")), []);
