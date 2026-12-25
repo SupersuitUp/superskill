@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.4
+
+- **`superskill fix` refuses a test name the file does not hold** (#6). Any template literal with a
+  `${...}` in the test file could stand for the name, so a name nobody wrote passed. Now only a
+  template literal passed first to `test(`, `it(` or `describe(`, with some words of its own, can match.
+
 ## 0.12.3
 
 - **A line quoted in backticks is not an ask** (ContinentalWorks/supersuit-dev#8056). A sentence that

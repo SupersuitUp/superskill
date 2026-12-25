@@ -6,8 +6,9 @@
 // The path is the test file, relative to the skill folder or to any folder above it (a repo's
 // tests/ usually sits beside the folder that holds its skills), and the name is text the file's
 // code must contain, normally the test's own title or a literal part of it. Comments and import
-// lines do not count, and a title built at run time (a template literal) matches its run-time
-// name with each `${...}` read as any text (ContinentalWorks/supersuit-dev#4002). A library fix is guarded by a node test far more
+// lines do not count, and a title built at run time (a template literal passed first to test(, it( or
+// describe(, with some words of its own) matches its run-time name with each `${...}` read as any
+// text (ContinentalWorks/supersuit-dev#4002, #6). A library fix is guarded by a node test far more
 // often than by a model eval, and with no syntax for it authors wrote the path anyway and the
 // doctor failed the miss (ContinentalWorks/supersuit-dev#1310).
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -42,8 +43,8 @@ function findUp(dir, path) {
 }
 
 /**
- * The file's code with its comments and import lines taken out, and the bodies of its template
- * literals. A small scanner rather than a regex, so `//` inside a string (a URL in a title) stays.
+ * The file's code with its comments and import lines taken out, and the bodies of the template
+ * literals that are a test's title. A small scanner rather than a regex, so `//` inside a string (a URL in a title) stays.
  * Python files (`.py`) take `#` as the comment mark; everything else takes `//` and block comments.
  */
 export function codeOf(source, file = "") {
@@ -66,7 +67,7 @@ export function codeOf(source, file = "") {
         j++;
       }
       const body = src.slice(i + close.length, j);
-      if (c === "`") templates.push(body);
+      if (c === "`" && TITLE_NEXT.test(out.slice(-80))) templates.push(body);
       out += close + body + close;
       i = Math.min(src.length, j + close.length);
       continue;
@@ -78,11 +79,15 @@ export function codeOf(source, file = "") {
   return { code, templates };
 }
 
+/** The code so far ends where a test's title comes next: test(, it( or describe(, with .only, .skip and the like. */
+const TITLE_NEXT = /(?:^|[^\w$])(?:test|it|describe)(?:\.\w+)*\s*\(\s*$/;
+
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * True when `name` is in the test file's code (not a comment, not an import line), or is the
- * run-time text of one of its template literals, each `${...}` read as any text.
+ * run-time text of a test title built from a template literal, each `${...}` read as any text. A
+ * title with no words of its own (`${a} ${b}`) would match every name, so it matches none.
  */
 export function namesTest(source, name, file = "") {
   const n = String(name || "");
@@ -91,7 +96,7 @@ export function namesTest(source, name, file = "") {
   if (code.includes(n)) return true;
   return templates.some((t) => {
     const parts = t.split(/\$\{[^}]*\}/);
-    return parts.length > 1 && new RegExp(`^${parts.map(escapeRe).join("[\\s\\S]*?")}$`).test(n);
+    return parts.length > 1 && /[\p{L}\p{N}]/u.test(parts.join("")) && new RegExp(`^${parts.map(escapeRe).join("[\\s\\S]*?")}$`).test(n);
   });
 }
 
