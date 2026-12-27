@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.6
+
+- **An eval run links its skill on Windows too.** The run folder asked for a plain folder link, which Windows refuses
+  without administrator rights or developer mode, so the run stopped. It asks for a junction now. No other system changes.
+
 ## 0.12.5
 
 - **An entry is dated by the day where the person is** (#7). `miss`, `eval` and `import` took the UTC

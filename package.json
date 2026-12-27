@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/superskill",
-  "version": "0.12.5",
+  "version": "0.12.6",
   "description": "Score any agent skill folder as skill, tested, or superskill. An open standard and a zero-dependency CLI.",
   "type": "module",
   "bin": {
