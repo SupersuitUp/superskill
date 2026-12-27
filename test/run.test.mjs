@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { BIN, FIX, copySkill } from "./helpers.mjs";
 import { gradeMachine, parseVerdict, compileRegex } from "../src/run/grade.mjs";
 import { collectCases, estimateCalls } from "../src/run/index.mjs";
+import { prepareWorkspace } from "../src/run/workspace.mjs";
 
 const FAKE = join(FIX, "fake-harness.mjs");
 const env = { ...process.env, SUPERSKILL_FAKE_HARNESS: FAKE, SUPERSKILL_NOW: "2026-09-28T12:00:00Z" };
@@ -21,6 +22,17 @@ test("machine graders: contains, regex with (?i), file_exists", () => {
   assert.equal(gradeMachine("file_exists:fake-harness.mjs", { output: "", cwd: FIX }).pass, true);
   assert.equal(gradeMachine("regex:(", { output: "" }).pass, false, "a bad regex fails, never throws");
   assert.ok(compileRegex("(?i)x").flags.includes("i"));
+});
+
+test("the skill is linked into the run folder as a junction, the one folder link Windows gives anyone", () => {
+  const skillDir = copySkill("valid-basic");
+  const calls = [];
+  prepareWorkspace({ skillDir, skillName: "valid-basic", linkAt: ".claude/skills", link: (...a) => calls.push(a) });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], skillDir);
+  assert.equal(calls[0][2], "junction");
+  const cwd = prepareWorkspace({ skillDir, skillName: "valid-basic", linkAt: ".claude/skills" });
+  assert.ok(existsSync(join(cwd, ".claude/skills/valid-basic/SKILL.md")), "the real link opens the skill");
 });
 
 test("parseVerdict accepts JSON inside prose and fails anything unclear", () => {
