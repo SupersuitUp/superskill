@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.5
+
+- **An entry is dated by the day where the person is** (#7). `miss`, `eval` and `import` took the UTC
+  day, so an evening entry west of UTC was dated the next day, in the entry and in its id.
+
 ## 0.12.4
 
 - **`superskill fix` refuses a test name the file does not hold** (#6). Any template literal with a

@@ -10,7 +10,8 @@ export function skillDir(arg, cmd) {
   return dir;
 }
 
-export const today = (now) => now.toISOString().slice(0, 10);
+/** The day where the person is, never the UTC day: an evening entry west of UTC was dated the next day (#7). */
+export const today = (now) => [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 
 /** A refusal: the command understood the request and declines it (exit 1). */
 export function refuse(message) {
